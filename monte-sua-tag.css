@@ -159,6 +159,7 @@ body {
 .stage--cores .item--real[data-pos="center"] {
   left: calc(50% - var(--prev-w) / 2);
   width: var(--prev-w);
+  border-radius: 0;              /* <- linha nova */
   background-color: transparent;
   background-image: var(--img-prev);
   background-size: contain;
