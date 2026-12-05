@@ -1,0 +1,133 @@
+/* ============================================================
+   COMO ATUALIZAR A PÁGINA
+   Coloque 3 imagens na pasta img/ (mesmos nomes):
+     - fundo_desktop.png  -> fundo do desktop (frame 1440 x 900)
+     - fundo_mobile.png   -> fundo do mobile  (frame 360 x 900)
+     - logo.png           -> logotipo dentro do círculo
+   Se usar JPEG, troque a extensão nas linhas abaixo.
+   ============================================================ */
+:root {
+  --img-fundo: url("img/fundo_desktop.png");
+  --img-logo:  url("img/logo.png");
+
+  --cor-fundo: #f1f2f8;      /* fundo dos botões e cor enquanto a imagem carrega */
+  --cor-destaque: #f6eaba;   /* botão "Monte sua tag" */
+  --cor-texto: #342a47;
+  --cor-anel:  #f1f2f8;      /* anel ao redor do logo */
+
+  /* Medidas do Figma */
+  --logo-total: 224px;       /* círculo completo (anel + logo) */
+  --logo-anel: 6px;          /* logo interno = 212px */
+  --btn-w: 292px;
+  --btn-h: 100px;            /* desktop */
+  --btn-raio: 30px;
+  --btn-sombra: 0 4px 4px rgba(0, 0, 0, 0.25);
+  --btn-fonte: 25px;
+  --btn-peso: 600;           /* desktop: SemiBold */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Poppins", system-ui, sans-serif;
+  color: var(--cor-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Desktop: frame 1440 x 900. O fundo cobre qualquer tela. */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 168px 24px 64px;
+  background-color: var(--cor-fundo);
+  background-image: var(--img-fundo);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Círculo do logo: 224px com anel de 6px -> imagem de 212px */
+.avatar {
+  flex: none;
+  width: var(--logo-total);
+  height: var(--logo-total);
+  border-radius: 50%;
+  border: var(--logo-anel) solid var(--cor-anel);
+  background-image: var(--img-logo);
+  background-size: cover;
+  background-position: center;
+  background-color: var(--cor-fundo);
+}
+
+/* Desktop: 4 botões em linha (292 x 100, espaço de 44px) */
+.links {
+  margin-top: 108px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 44px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--btn-w);
+  max-width: 100%;
+  height: var(--btn-h);
+  border-radius: var(--btn-raio);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: var(--btn-fonte);
+  font-weight: var(--btn-peso);
+  line-height: normal;
+  text-decoration: none;
+  box-shadow: var(--btn-sombra);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn--tag { background: var(--cor-destaque); }
+
+/* Ordem no desktop: Whatsapp, Behance, Instagram, Monte sua tag */
+.btn--zap     { order: 1; }
+.btn--behance { order: 2; }
+.btn--insta   { order: 3; }
+.btn--tag     { order: 4; }
+
+.btn:hover  { transform: translateY(-2px); box-shadow: 0 8px 12px rgba(0, 0, 0, 0.25); }
+.btn:active { transform: translateY(0); }
+.btn:focus-visible { outline: 3px solid var(--cor-texto); outline-offset: 3px; }
+
+/* Mobile: frame 360 x 900, botões em coluna 292 x 60 */
+@media (max-width: 1380px) {
+  :root {
+    --img-fundo: url("img/fundo_mobile.png");
+    --btn-h: 60px;
+    --btn-peso: 500;         /* mobile: Medium */
+  }
+
+  .page  { padding-top: 127px; }
+
+  .links {
+    margin-top: 113px;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Ordem no mobile: Whatsapp, Instagram, Behance, Monte sua tag */
+  .btn--zap     { order: 1; }
+  .btn--insta   { order: 2; }
+  .btn--behance { order: 3; }
+  .btn--tag     { order: 4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
