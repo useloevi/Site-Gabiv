@@ -1,0 +1,412 @@
+/* ============================================================
+   COMO ATUALIZAR A PÁGINA
+   Coloque 2 imagens na pasta img/ (mesmos nomes):
+     - fundo_2_desktop.png  -> fundo do desktop (frame 1440 x 900)
+     - fundo_2_mobile.png   -> fundo do mobile  (frame 360 x 900)
+   Se usar JPEG, troque a extensão nas linhas abaixo.
+   ============================================================ */
+:root {
+  --img-fundo: url("img/fundo_2_desktop.png");
+  --img-prev: url("img/opcao_vermelha_2.png");   /* prévia da arte (ITEM 2 / 2-C) */
+
+  --cor-fundo: #f1f2f8;
+  --cor-destaque: #f6eaba;   /* item central */
+  --cor-texto: #342a47;
+  --cor-verde: #2ea13b;      /* variações */
+  --cor-dourado: #bca33e;
+  --cor-vermelho: #ea4435;
+  --sombra: 0 4px 4px rgba(0, 0, 0, 0.25);
+
+  /* Unidade do desktop: 1px no frame de 1440; encolhe em telas menores */
+  --k: min(1px, calc(100vw / 1440));
+
+  /* Medidas do Figma (desktop) */
+  --stage-w: calc(1440 * var(--k));
+  --cw: calc(320 * var(--k));   /* item central: largura */
+  --ch: calc(500 * var(--k));   /* item central: altura */
+  --sw: calc(290 * var(--k));   /* itens laterais: largura */
+  --sh: calc(100 * var(--k));   /* itens laterais: altura */
+  --sx: calc(70 * var(--k));    /* distância dos itens laterais até a borda */
+  --fonte: calc(25 * var(--k));
+  --raio: 30px;
+  --seta: max(40px, calc(56 * var(--k)));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Poppins", system-ui, sans-serif;
+  color: var(--cor-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--cor-fundo);
+  background-image: var(--img-fundo);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.stage {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--ch);
+  flex: none;
+  touch-action: pan-y;        /* permite rolar a página e capturar o arrastar lateral */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Itens do carrossel (por enquanto botões) */
+.item {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--fonte);
+  font-weight: 600;
+  line-height: normal;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: left 0.4s ease, top 0.4s ease, width 0.4s ease, height 0.4s ease,
+              opacity 0.4s ease, background-color 0.4s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item:focus-visible { outline: 3px solid var(--cor-texto); outline-offset: 3px; }
+
+/* Posições (o JavaScript troca o data-pos de cada item) */
+.item[data-pos="center"] {
+  left: calc(50% - var(--cw) / 2);
+  top: 0;
+  width: var(--cw);
+  height: var(--ch);
+  background-color: var(--cor-destaque);
+  z-index: 2;
+}
+
+.item[data-pos="left"] {
+  left: var(--sx);
+  top: calc((var(--ch) - var(--sh)) / 2);
+  width: var(--sw);
+  height: var(--sh);
+  z-index: 1;
+}
+
+.item[data-pos="right"] {
+  left: calc(100% - var(--sx) - var(--sw));
+  top: calc((var(--ch) - var(--sh)) / 2);
+  width: var(--sw);
+  height: var(--sh);
+  z-index: 1;
+}
+
+.item[data-pos="hidden"] {
+  left: calc(50% - var(--sw) / 2);
+  top: calc((var(--ch) - var(--sh)) / 2);
+  width: var(--sw);
+  height: var(--sh);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Variações: cada item mantém a sua cor, em qualquer posição */
+.item--verde    { --c: var(--cor-verde); }
+.item--dourado  { --c: var(--cor-dourado); }
+.item--vermelho { --c: var(--cor-vermelho); }
+
+.stage--cores .item[data-pos] { background-color: var(--c); }
+
+/* ---------- Prévias em PNG ---------- */
+/* Medida real da prévia (dimensão_real do Figma: 122 x 400 no mobile) */
+:root { --prev-w: calc(var(--ch) * 122 / 400); }
+
+/* 1) ITEM 2 do carrossel principal: o retângulo recorta a prévia,
+      sempre alinhada topo com topo (em qualquer posição). */
+.item--topo {
+  background-image: var(--img-prev);
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+/* 2) Variação 2-C nas laterais: o retângulo recorta a prévia, centro com centro */
+.item--real:not([data-pos="center"]) {
+  background-image: var(--img-prev);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* 3) Variação 2-C no centro: o retângulo some e a prévia aparece inteira, sem recorte */
+.stage--cores .item--real[data-pos="center"] {
+  left: calc(50% - var(--prev-w) / 2);
+  width: var(--prev-w);
+  border-radius: 0;
+  background-color: transparent;
+  background-image: var(--img-prev);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+
+/* Troca entre carrosséis */
+.stage { animation: entrar 0.35s ease; }
+@keyframes entrar { from { opacity: 0; } to { opacity: 1; } }
+
+/* Botão de voltar (dentro das variações) */
+.voltar {
+  position: fixed;
+  top: max(24px, env(safe-area-inset-top));
+  left: 24px;
+  width: var(--seta);
+  height: var(--seta);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  -webkit-tap-highlight-color: transparent;
+}
+.voltar[hidden] { display: none; }
+.voltar svg {
+  width: 45%;
+  height: 45%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.voltar:focus-visible { outline: 3px solid var(--cor-texto); outline-offset: 3px; }
+
+/* Setas (desktop): ficam entre o item central e os laterais */
+.seta {
+  position: absolute;
+  top: 50%;
+  width: var(--seta);
+  height: var(--seta);
+  margin: calc(var(--seta) / -2) 0 0 calc(var(--seta) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seta svg {
+  width: 45%;
+  height: 45%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seta--prev { left: calc(460 * var(--k)); }
+.seta--next { left: calc(980 * var(--k)); }
+
+.seta:hover  { transform: scale(1.08); }
+.seta:active { transform: scale(0.96); }
+.seta:focus-visible { outline: 3px solid var(--cor-texto); outline-offset: 3px; }
+
+/* Mobile: frame 360 x 900, carrossel por arrastar (sem setas) */
+@media (max-width: 900px) {
+  :root {
+    --img-fundo: url("img/fundo_2_mobile.png");
+    --stage-w: min(100vw, 420px);
+    --cw: 250px;
+    --ch: 400px;
+    --sw: 150px;
+    --sh: 200px;
+    --sx: 0px;
+    --fonte: 25px;
+  }
+
+  .seta { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .seta { transition: none; }
+  .stage { animation: none; }
+}
+
+/* ============================================================
+   JANELA: envio do logotipo em PDF
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html.modal-aberto, html.modal-aberto body { overflow: hidden; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal[hidden] { display: none; }
+
+.modal__fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(52, 42, 71, 0.55);
+  animation: entrar 0.25s ease;
+}
+
+.modal__caixa {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: 100%;
+  overflow: auto;
+  padding: 32px 28px 28px;
+  border-radius: 30px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  animation: entrar 0.25s ease;
+}
+
+.modal__titulo {
+  margin: 0 40px 20px;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.modal__fechar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal__fechar svg, .drop__icone {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.modal__fechar svg { width: 22px; height: 22px; }
+.modal__fechar:hover { background: rgba(52, 42, 71, 0.1); }
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 20px;
+  border: 2px dashed var(--cor-texto);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.drop:hover, .drop:focus-within { background: var(--cor-destaque); }
+.drop--arrastando { background: var(--cor-destaque); transform: scale(1.02); }
+.drop--ocupado { opacity: 0.55; pointer-events: none; }
+.drop__icone { width: 40px; height: 40px; }
+.drop__texto { font-size: 18px; font-weight: 600; line-height: 1.35; }
+
+.modal__dica {
+  margin: 16px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.modal__estado {
+  margin: 14px 0 0;
+  min-height: 1.4em;
+  font-size: 16px;
+  font-weight: 600;
+}
+.modal__estado[data-tipo="erro"] { color: #b3261e; }
+.modal__estado[data-tipo="ok"] { color: #1f7a2e; }
+.modal__estado[data-tipo="info"] { animation: pulsar 1.2s ease-in-out infinite; }
+@keyframes pulsar { 50% { opacity: 0.45; } }
+
+.modal__baixar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 56px;
+  margin-top: 16px;
+  border-radius: 30px;
+  background-color: var(--cor-destaque);
+  color: var(--cor-texto);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.modal__baixar[hidden] { display: none; }
+
+@media (max-width: 900px) {
+  .modal { padding: 16px; }
+  .modal__caixa { padding: 28px 20px 22px; }
+  .modal__titulo { font-size: 22px; }
+  .drop { padding: 28px 16px; }
+  .drop__texto { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal__fundo, .modal__caixa, .drop, .modal__estado { animation: none; transition: none; }
+}
